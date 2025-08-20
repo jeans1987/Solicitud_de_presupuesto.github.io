@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Registro de Presupuestos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --gray: #95a5a6;
+            --light-blue: #e8f4fc;
+            --light-yellow: #fff8e1;
+            --light-green: #e8f5e9;
+            --light-red: #ffebee;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.8rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--warning));
+        }
+        
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            padding: 25px;
+        }
+        
+        .form-section, .data-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--light);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            background: white;
+        }
+        
+        button {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 15px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+        
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eaeaea;
+            word-wrap: break-word;
+            max-width: 150px;
+        }
+        
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+            position: sticky;
+            top: 0;
+        }
+        
+        tr {
+            transition: background-color 0.2s;
+        }
+        
+        tr:hover {
+            background-color: rgba(52, 152, 219, 0.03);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            padding: 16px 22px;
+            border-radius: 8px;
+            color: white;
+            background-color: var(--success);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            transform: translateX(100%);
+            transition: transform 0.4s ease-out;
+            z-index: 1000;
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background-color: var(--accent);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: var(--gray);
+            font-size: 14px;
+            padding: 22px;
+            background-color: var(--light);
+            border-top: 1px solid #ddd;
+        }
+        
+        .logo {
+            font-weight: bold;
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: white;
+            letter-spacing: 0.5px;
+        }
+        
+        .instructions {
+            background-color: #f0f7ff;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+            border-left: 4px solid var(--secondary);
+            color: #2c3e50;
+        }
+        
+        .time-display {
+            text-align: center;
+            font-size: 1.2rem;
+            margin: 15px 0;
+            padding: 14px;
+            background: linear-gradient(135deg, #e8f4fc, #d1e9ff);
+            border-radius: 8px;
+            font-weight: bold;
+            color: var(--primary);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .next-send {
+            text-align: center;
+            margin: 18px 0;
+            padding: 14px;
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border-radius: 8px;
+            border-left: 4px solid var(--warning);
+            color: #856404;
+        }
+        
+        .send-info {
+            background-color: #e8f4fc;
+            padding: 18px;
+            border-radius: 8px;
+            margin: 18px 0;
+            border-left: 4px solid var(--secondary);
+            color: #0c5460;
+        }
+        
+        .clp-format {
+            position: relative;
+        }
+        
+        .clp-format::before {
+            content: '$';
+            position: absolute;
+            left: 14px;
+            top: 14px;
+            color: #666;
+            font-weight: bold;
+            z-index: 1;
+        }
+        
+        .clp-format input {
+            padding-left: 28px;
+        }
+        
+        .urgent-info {
+            background: linear-gradient(135deg, #ffe6e6, #ffcccc);
+            padding: 18px;
+            border-radius: 8px;
+            margin: 18px 0;
+            border-left: 4px solid var(--accent);
+            color: #721c24;
+        }
+        
+        .contact-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 14px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .contact-person {
+            flex: 1;
+            min-width: 200px;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 14px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+            font-style: italic;
+            background-color: #fafafa;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .user-selector {
+            text-align: center;
+            margin: 15px 0;
+            padding: 14px;
+            background: linear-gradient(135deg, #e8f4fc, #d1e9ff);
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .user-selector select {
+            width: auto;
+            margin-left: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            background: white;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .edit-btn, .save-btn, .cancel-btn, .delete-btn {
+            padding: 8px 12px;
+            font-size: 13px;
+            width: auto;
+            margin-top: 0;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .edit-btn {
+            background-color: var(--warning);
+        }
+        
+        .edit-btn:hover {
+            background-color: #e67e22;
+        }
+        
+        .save-btn {
+            background-color: var(--success);
+        }
+        
+        .save-btn:hover {
+            background-color: #27ae60;
+        }
+        
+        .cancel-btn {
+            background-color: var(--gray);
+        }
+        
+        .cancel-btn:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .delete-btn {
+            background-color: var(--accent);
+        }
+        
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .editing {
+            background-color: var(--light-yellow) !important;
+            box-shadow: 0 0 0 2px var(--warning);
+        }
+        
+        .edit-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            background: white;
+        }
+        
+        .user-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 8px;
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .user-own {
+            background: var(--success);
+        }
+        
+        .form-disabled {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        
+        .form-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            z-index: 10;
+        }
+        
+        .form-section {
+            position: relative;
+        }
+        
+        .form-overlay p {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .record-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .contact-info {
+                flex-direction: column;
+            }
+            
+            .action-buttons, .record-actions {
+                flex-direction: column;
+            }
+            
+            th, td {
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+            
+            td {
+                max-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Sistema de Presupuestos</div>
+            <p>Registro consolidado de solicitudes de presupuesto</p>
+        </header>
+        
+        <div class="user-selector">
+            <label for="current-user">Usuario actual:</label>
+            <select id="current-user">
+                <option value="">Seleccione un usuario</option>
+                <option value="Marianjeles Araya Garcia">Marianjeles Araya Garcia</option>
+                <option value="Jeans Muñoz Donaire">Jeans Muñoz Donaire</option>
+                <option value="Marcela Espindola Robles">Marcela Espindola Robles</option>
+                <option value="Ingrid Zavala Contreras">Ingrid Zavala Contreras</option>
+                <option value="Wilson Aracena Cortes">Wilson Aracena Cortes</option>
+                <option value="Ximena Cortes Campaña">Ximena Cortes Campaña</option>
+                <option value="Eleazar Ramirez Yañez">Eleazar Ramirez Yañez</option>
+                <option value="Hilda Carrasco Carrasco">Hilda Carrasco Carrasco</option>
+                <option value="Alexandra Berna Berna">Alexandra Berna Berna</option>
+                <option value="Alexandra Castro Quispe">Alexandra Castro Quispe</option>
+                <option value="Claudia Araya Perez">Claudia Araya Perez</option>
+            </select>
+        </div>
+        
+        <div class="time-display">
+            Hora actual: <span id="current-time">--:--:--</span>
+        </div>
+        
+        <div class="next-send">
+            Próximo envío automático: <span id="next-send-time">11:00:00</span>
+        </div>
+        
+        <div class="app-container">
+            <section class="form-section">
+                <div class="form-overlay" id="formOverlay">
+                    <p>Seleccione un usuario para habilitar el formulario</p>
+                </div>
+                
+                <h2>Nueva Solicitud de Presupuesto</h2>
+                
+                <div class="instructions">
+                    <p>Complete todos los campos. El ítem debe ser numérico. Los registros se envían automáticamente a las 11:00 y 15:00 horas.</p>
+                </div>
+                
+                <div class="send-info">
+                    <p><strong>Envíos automáticos:</strong> Los registros se enviarán a las 11:00 y 15:00 horas. Después de cada envío, la lista se limpiará para nuevos registros.</p>
+                </div>
+                
+                <div class="urgent-info">
+                    <p><strong>¿Solicitud de suma urgencia?</strong> Contacte directamente a:</p>
+                    <div class="contact-info">
+                        <div class="contact-person">
+                            <strong>Jeans Muñoz Donaire</strong><br>
+                            jeans.munoz.d@redsalud.gob.cl<br>
+                            Extensión: 760
+                        </div>
+                        <div class="contact-person">
+                            <strong>Hilda Carrasco Carrasco</strong><br>
+                            hilda.carrasco@redsalud.gob.cl<br>
+                            Extensión: 760
+                        </div>
+                    </div>
+                    <p style="margin-top: 10px;">Para enviar la solicitud con el membrete de <strong>URGENTE</strong>.</p>
+                </div>
+                
+                <form id="budgetForm">
+                    <div class="form-group">
+                        <label for="analyst">Analista:</label>
+                        <select id="analyst" required>
+                            <option value="">Seleccione un analista</option>
+                            <option value="Marianjeles Araya Garcia">Marianjeles Araya Garcia</option>
+                            <option value="Jeans Muñoz Donaire">Jeans Muñoz Donaire</option>
+                            <option value="Marcela Espindola Robles">Marcela Espindola Robles</option>
+                            <option value="Ingrid Zavala Contreras">Ingrid Zavala Contreras</option>
+                            <option value="Wilson Aracena Cortes">Wilson Aracena Cortes</option>
+                            <option value="Ximena Cortes Campaña">Ximena Cortes Campaña</option>
+                            <option value="Eleazar Ramirez Yañez">Eleazar Ramirez Yañez</option>
+                            <option value="Hilda Carrasco Carrasco">Hilda Carrasco Carrasco</option>
+                            <option value="Alexandra Berna Berna">Alexandra Berna Berna</option>
+                            <option value="Alexandra Castro Quispe">Alexandra Castro Quispe</option>
+                            <option value="Claudia Araya Perez">Claudia Araya Perez</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="item">Item (solo números):</label>
+                        <input type="number" id="item" required placeholder="Solo números" min="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="amount">Monto (CLP):</label>
+                        <div class="clp-format">
+                            <input type="text" id="amount" required placeholder="0" data-numeric-value="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="uros">UROS:</label>
+                        <select id="uros" required>
+                            <option value="true">Sí</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sigfe">SIGFE:</label>
+                        <select id="sigfe" required>
+                            <option value="true">Sí</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="date">Fecha (solo lectura):</label>
+                        <input type="text" id="date" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="comments">Comentarios:</label>
+                        <textarea id="comments" rows="3" placeholder="Observaciones adicionales"></textarea>
+                    </div>
+                    
+                    <button type="submit">Registrar Solicitud</button>
+                </form>
+            </section>
+            
+            <section class="data-section">
+                <h2>Solicitudes Registradas <span id="requests-count">(0)</span></h2>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>N°</th>
+                                <th>Analista</th>
+                                <th>Item</th>
+                                <th>Monto (CLP)</th>
+                                <th>UROS</th>
+                                <th>SIGFE</th>
+                                <th>Fecha</th>
+                                <th>Registrado por</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTable">
+                            <!-- Los datos se cargarán dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="record-actions" id="recordActions" style="display: none;">
+                    <button class="edit-btn" id="editRecordBtn">Editar Registro Seleccionado</button>
+                    <button class="delete-btn" id="deleteRecordBtn">Eliminar Registro Seleccionado</button>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>Sistema seguro de registro de presupuestos | Notificaciones automáticas a las 11:00 y 15:00 hrs</p>
+        </footer>
+    </div>
+    
+    <div class="notification" id="notification">
+        ¡Solicitud registrada exitosamente! Los datos han sido guardados correctamente.
+    </div>
+
+    <script>
+        // Almacenamiento de solicitudes - comenzar con array vacío
+        let requests = JSON.parse(localStorage.getItem('budgetRequests')) || [];
+        let currentUser = '';
+        let selectedRecordIndex = -1;
+        
+        // Actualizar usuario actual cuando cambie la selección
+        document.getElementById('current-user').addEventListener('change', function() {
+            currentUser = this.value;
+            if (currentUser) {
+                document.getElementById('formOverlay').style.display = 'none';
+                document.getElementById('analyst').value = currentUser;
+            } else {
+                document.getElementById('formOverlay').style.display = 'flex';
+            }
+            updateTable();
+        });
+        
+        // Función para limpiar datos existentes
+        function clearExistingData() {
+            // Verificar si hay datos antiguos y limpiarlos
+            const oldData = JSON.parse(localStorage.getItem('budgetRequests'));
+            if (oldData && oldData.length > 0) {
+                localStorage.removeItem('budgetRequests');
+                requests = [];
+            }
+        }
+        
+        // Función para mostrar notificación
+        function showNotification(message, isError = false) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            
+            if (isError) {
+                notification.classList.add('error');
+            } else {
+                notification.classList.remove('error');
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Función para formatear números con separadores de miles (formato CLP)
+        function formatCLP(number) {
+            return new Intl.NumberFormat('es-CL').format(number);
+        }
+        
+        // Función para convertir formato CLP a número
+        function parseCLP(clpString) {
+            return parseInt(clpString.replace(/\./g, '').replace('$', '').trim());
+        }
+        
+        // Función para obtener la fecha actual en formato dd/mm/aaaa
+        function getCurrentDate() {
+            const today = new Date();
+            const day = String(today.getDate()).padStart(2, '0');
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const year = today.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+        
+        // Función para actualizar la tabla con los datos
+        function updateTable() {
+            const table = document.getElementById('dataTable');
+            table.innerHTML = '';
+            selectedRecordIndex = -1;
+            document.getElementById('recordActions').style.display = 'none';
+            
+            if (requests.length === 0) {
+                const emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = `
+                    <td colspan="8" class="empty-state">
+                        No hay solicitudes registradas
+                    </td>
+                `;
+                table.appendChild(emptyRow);
+            } else {
+                requests.forEach((request, index) => {
+                    const isOwner = request.creator === currentUser;
+                    const row = document.createElement('tr');
+                    row.dataset.index = index;
+                    
+                    // Alternar colores de fila para mejor legibilidad
+                    if (index % 2 === 0) {
+                        row.style.backgroundColor = '#f9f9f9';
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${request.analyst}</td>
+                        <td>${request.item}</td>
+                        <td>$${formatCLP(request.amount)}</td>
+                        <td>${request.uros}</td>
+                        <td>${request.sigfe}</td>
+                        <td>${request.date}</td>
+                        <td>${request.creator} ${isOwner ? '<span class="user-badge user-own">Tú</span>' : ''}</td>
+                    `;
+                    
+                    // Resaltar fila al hacer clic y mostrar acciones
+                    row.addEventListener('click', function() {
+                        // Quitar selección anterior
+                        const previouslySelected = document.querySelector('tr.selected');
+                        if (previouslySelected) {
+                            previouslySelected.classList.remove('selected');
+                        }
+                        
+                        // Seleccionar nueva fila
+                        this.classList.add('selected');
+                        selectedRecordIndex = index;
+                        
+                        // Mostrar u ocultar botones según permisos
+                        const isOwner = requests[selectedRecordIndex].creator === currentUser;
+                        if (isOwner) {
+                            document.getElementById('recordActions').style.display = 'flex';
+                        } else {
+                            document.getElementById('recordActions').style.display = 'none';
+                        }
+                    });
+                    
+                    table.appendChild(row);
+                });
+            }
+            
+            // Actualizar contador
+            document.getElementById('requests-count').textContent = `(${requests.length})`;
+            
+            // Guardar en localStorage
+            localStorage.setItem('budgetRequests', JSON.stringify(requests));
+        }
+        
+        // Eliminar una solicitud
+        function deleteRequest(index) {
+            if (confirm('¿Está seguro de que desea eliminar esta solicitud?')) {
+                requests.splice(index, 1);
+                updateTable();
+                showNotification('Solicitud eliminada correctamente');
+            }
+        }
+        
+        // Habilitar edición de un registro
+        function enableEdit(index) {
+            const request = requests[index];
+            
+            // Crear formulario de edición
+            const editForm = document.createElement('div');
+            editForm.innerHTML = `
+                <h3>Editar Solicitud</h3>
+                <form id="editForm">
+                    <div class="form-group">
+                        <label for="edit-analyst">Analista:</label>
+                        <select id="edit-analyst" required>
+                            <option value="Marianjeles Araya Garcia" ${request.analyst === 'Marianjeles Araya Garcia' ? 'selected' : ''}>Marianjeles Araya Garcia</option>
+                            <option value="Jeans Muñoz Donaire" ${request.analyst === 'Jeans Muñoz Donaire' ? 'selected' : ''}>Jeans Muñoz Donaire</option>
+                            <option value="Marcela Espindola Robles" ${request.analyst === 'Marcela Espindola Robles' ? 'selected' : ''}>Marcela Espindola Robles</option>
+                            <option value="Ingrid Zavala Contreras" ${request.analyst === 'Ingrid Zavala Contreras' ? 'selected' : ''}>Ingrid Zavala Contreras</option>
+                            <option value="Wilson Aracena Cortes" ${request.analyst === 'Wilson Aracena Cortes' ? 'selected' : ''}>Wilson Aracena Cortes</option>
+                            <option value="Ximena Cortes Campaña" ${request.analyst === 'Ximena Cortes Campaña' ? 'selected' : ''}>Ximena Cortes Campaña</option>
+                            <option value="Eleazar Ramirez Yañez" ${request.analyst === 'Eleazar Ramirez Yañez' ? 'selected' : ''}>Eleazar Ramirez Yañez</option>
+                            <option value="Hilda Carrasco Carrasco" ${request.analyst === 'Hilda Carrasco Carrasco' ? 'selected' : ''}>Hilda Carrasco Carrasco</option>
+                            <option value="Alexandra Berna Berna" ${request.analyst === 'Alexandra Berna Berna' ? 'selected' : ''}>Alexandra Berna Berna</option>
+                            <option value="Alexandra Castro Quispe" ${request.analyst === 'Alexandra Castro Quispe' ? 'selected' : ''}>Alexandra Castro Quispe</option>
+                            <option value="Claudia Araya Perez" ${request.analyst === 'Claudia Araya Perez' ? 'selected' : ''}>Claudia Araya Perez</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-item">Item (solo números):</label>
+                        <input type="number" id="edit-item" value="${request.item}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-amount">Monto (CLP):</label>
+                        <div class="clp-format">
+                            <input type="text" id="edit-amount" value="$${formatCLP(request.amount)}" required data-numeric-value="${request.amount}">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-uros">UROS:</label>
+                        <select id="edit-uros" required>
+                            <option value="Sí" ${request.uros === 'Sí' ? 'selected' : ''}>Sí</option>
+                            <option value="No" ${request.uros === 'No' ? 'selected' : ''}>No</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-sigfe">SIGFE:</label>
+                        <select id="edit-sigfe" required>
+                            <option value="Sí" ${request.sigfe === 'Sí' ? 'selected' : ''}>Sí</option>
+                            <option value="No" ${request.sigfe === 'No' ? 'selected' : ''}>No</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-date">Fecha:</label>
+                        <input type="text" id="edit-date" value="${request.date}" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-comments">Comentarios:</label>
+                        <textarea id="edit-comments" rows="3">${request.comments || ''}</textarea>
+                    </div>
+                    
+                    <div class="record-actions">
+                        <button type="submit" class="save-btn">Guardar Cambios</button>
+                        <button type="button" class="cancel-btn" onclick="closeEditForm()">Cancelar</button>
+                    </div>
+                </form>
+            `;
+            
+            // Añadir formulario al DOM
+            const dataSection = document.querySelector('.data-section');
+            dataSection.appendChild(editForm);
+            
+            // Configurar formato CLP para el monto en edición
+            const amountInput = document.getElementById('edit-amount');
+            amountInput.addEventListener('input', function(e) {
+                let numericValue = parseCLP(e.target.value) || 0;
+                e.target.setAttribute('data-numeric-value', numericValue);
+                
+                if (numericValue > 0) {
+                    e.target.value = formatCLP(numericValue);
+                } else {
+                    e.target.value = '';
+                }
+            });
+            
+            // Manejar envío del formulario de edición
+            document.getElementById('editForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const analyst = document.getElementById('edit-analyst').value;
+                const item = document.getElementById('edit-item').value;
+                const amount = parseCLP(document.getElementById('edit-amount').value);
+                const uros = document.getElementById('edit-uros').value;
+                const sigfe = document.getElementById('edit-sigfe').value;
+                const comments = document.getElementById('edit-comments').value;
+                
+                // Validaciones
+                if (isNaN(item) || item.trim() === '') {
+                    showNotification('El campo Item debe contener solo números', true);
+                    return;
+                }
+                
+                if (isNaN(amount) || amount <= 0) {
+                    showNotification('El monto debe ser un valor numérico mayor a cero', true);
+                    return;
+                }
+                
+                // Actualizar el registro
+                requests[index] = {
+                    ...requests[index],
+                    analyst,
+                    item,
+                    amount,
+                    uros,
+                    sigfe,
+                    comments
+                };
+                
+                // Cerrar formulario y actualizar tabla
+                closeEditForm();
+                updateTable();
+                showNotification('Cambios guardados exitosamente');
+            });
+        }
+        
+        // Cerrar formulario de edición
+        function closeEditForm() {
+            const editForm = document.querySelector('#editForm').closest('div');
+            if (editForm) {
+                editForm.remove();
+            }
+        }
+        
+        // Función para simular el envío de correo
+        function sendEmail(period) {
+            const subject = period === 'AM' ? 
+                'Solicitud de Presupuesto AM' : 'Solicitud de Presupuesto PM';
+            
+            const emailBody = `Estimada:
+
+Junto con saludar, se solicita favor asignar presupuesto según documento adjunto.
+
+Saludos cordiales.`;
+            
+            // Simulación de envío (en un caso real se conectaría con Apps Script)
+            showNotification(`Correo enviado a jeans.munoz.d@redsalud.gob.cl a las ${period === 'AM' ? '11:00' : '15:00'} horas con ${requests.length} solicitudes`);
+            
+            console.log(`Enviando correo a: jeans.munoz.d@redsalud.gob.cl`);
+            console.log(`Asunto: ${subject}`);
+            console.log(`Cuerpo: ${emailBody}`);
+            console.log(`Adjunto: ${requests.length} solicitudes`);
+            
+            // Limpiar registros después del envío
+            requests = [];
+            updateTable();
+            showNotification(`Lista de registros limpiada. Comenzando nuevo período de recolección.`);
+        }
+        
+        // Función para comprobar si es hora de envío automático
+        function checkAutoSend() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            
+            // Comprobar si son las 11:00:00 o 15:00:00
+            if ((hours === 11 && minutes === 0 && seconds === 0) || 
+                (hours === 15 && minutes === 0 && seconds === 0)) {
+                const period = hours === 11 ? 'AM' : 'PM';
+                if (requests.length > 0) {
+                    sendEmail(period);
+                } else {
+                    showNotification(`No hay registros para enviar a las ${hours}:00 horas`);
+                }
+            }
+        }
+        
+        // Función para actualizar el reloj en tiempo real
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('es-CL');
+            document.getElementById('current-time').textContent = timeString;
+            
+            // Comprobar si es hora de envío automático
+            checkAutoSend();
+            
+            // Calcular próximo envío
+            const hours = now.getHours();
+            let nextSend = '11:00:00';
+            
+            if (hours >= 11 && hours < 15) {
+                nextSend = '15:00:00';
+            } else if (hours >= 15) {
+                nextSend = '11:00:00 (próximo día)';
+            }
+            
+            document.getElementById('next-send-time').textContent = nextSend;
+        }
+        
+        // Inicializar la aplicación
+        function initApp() {
+            // Limpiar datos existentes al iniciar
+            clearExistingData();
+            
+            // Establecer la fecha actual
+            document.getElementById('date').value = getCurrentDate();
+            
+            // Configurar formato CLP para el monto
+            const amountInput = document.getElementById('amount');
+            amountInput.addEventListener('input', function(e) {
+                // Obtener valor numérico
+                let numericValue = parseCLP(e.target.value) || 0;
+                
+                // Guardar el valor numérico en data attribute
+                e.target.setAttribute('data-numeric-value', numericValue);
+                
+                // Formatear visualmente
+                if (numericValue > 0) {
+                    e.target.value = formatCLP(numericValue);
+                } else {
+                    e.target.value = '';
+                }
+            });
+            
+            // Configurar botones de acción
+            document.getElementById('editRecordBtn').addEventListener('click', function() {
+                if (selectedRecordIndex !== -1) {
+                    enableEdit(selectedRecordIndex);
+                } else {
+                    showNotification('Por favor, seleccione un registro para editar', true);
+                }
+            });
+            
+            document.getElementById('deleteRecordBtn').addEventListener('click', function() {
+                if (selectedRecordIndex !== -1) {
+                    deleteRequest(selectedRecordIndex);
+                } else {
+                    showNotification('Por favor, seleccione un registro para eliminar', true);
+                }
+            });
+            
+            // Actualizar tabla con datos existentes
+            updateTable();
+            
+            // Iniciar reloj
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            // Manejar el envío del formulario
+            document.getElementById('budgetForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Validar que se haya seleccionado un usuario
+                if (!currentUser) {
+                    showNotification('Debe seleccionar un usuario primero', true);
+                    return;
+                }
+                
+                // Validar que el ítem sea numérico
+                const itemValue = document.getElementById('item').value;
+                if (isNaN(itemValue) || itemValue.trim() === '') {
+                    showNotification('El campo Item debe contener solo números', true);
+                    return;
+                }
+                
+                // Obtener valor numérico del monto
+                const amountValue = parseInt(amountInput.getAttribute('data-numeric-value'));
+                if (isNaN(amountValue) || amountValue <= 0) {
+                    showNotification('El monto debe ser un valor numérico mayor a cero', true);
+                    return;
+                }
+                
+                // Crear nueva solicitud
+                const newRequest = {
+                    analyst: document.getElementById('analyst').value,
+                    item: document.getElementById('item').value,
+                    amount: amountValue,
+                    uros: document.getElementById('uros').value === 'true' ? 'Sí' : 'No',
+                    sigfe: document.getElementById('sigfe').value === 'true' ? 'Sí' : 'No',
+                    date: getCurrentDate(),
+                    comments: document.getElementById('comments').value,
+                    creator: currentUser
+                };
+                
+                // Agregar a la lista
+                requests.push(newRequest);
+                
+                // Actualizar tabla
+                updateTable();
+                
+                // Mostrar notificación
+                showNotification('¡Solicitud registrada exitosamente!');
+                
+                // Limpiar formulario (excepto analista y fecha)
+                document.getElementById('item').value = '';
+                amountInput.value = '';
+                amountInput.setAttribute('data-numeric-value', '0');
+                document.getElementById('uros').value = 'true';
+                document.getElementById('sigfe').value = 'true';
+                document.getElementById('comments').value = '';
+            });
+        }
+        
+        // Iniciar la aplicación cuando el documento esté listo
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
